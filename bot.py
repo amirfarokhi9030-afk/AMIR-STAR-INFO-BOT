@@ -19,13 +19,15 @@ from telegram.ext import (
 
 # ==========================================
 # AMIR FRK | DIGITAL IDENTITY
-# Version 2.0
+# Version 2.1
 # ==========================================
 
 TOKEN = os.getenv("BOT_TOKEN")
 
 if not TOKEN:
     raise RuntimeError("BOT_TOKEN environment variable is missing.")
+
+WEBSITE_URL = "https://amir-frk-website.skyhost.tech/"
 
 
 logging.basicConfig(
@@ -72,9 +74,16 @@ DATA = {
         "fields": "🌐 حوزه‌های فعالیت",
         "social": "🔗 شبکه‌های اجتماعی",
         "about": "ℹ️ درباره AMIR FRK",
+        "website": "🌍 وب‌سایت رسمی",
         "language": "🌍 تغییر زبان",
         "home": "🏠 صفحه اصلی",
         "back": "⬅️ بازگشت",
+
+        "website_text": (
+            "🌍 وب‌سایت رسمی AMIR FRK\n\n"
+            "برای مشاهده وب‌سایت و حضور دیجیتال رسمی، "
+            "روی دکمه زیر بزنید:"
+        ),
 
         "profile_text": (
             "👤 AMIR FRK\n\n"
@@ -126,6 +135,7 @@ DATA = {
             "/fields - حوزه‌های فعالیت\n"
             "/social - شبکه‌های اجتماعی\n"
             "/about - درباره من\n"
+            "/website - وب‌سایت رسمی\n"
             "/language - تغییر زبان\n"
             "/help - راهنما"
         ),
@@ -149,9 +159,16 @@ DATA = {
         "fields": "🌐 Fields of Activity",
         "social": "🔗 Social Media",
         "about": "ℹ️ About AMIR FRK",
+        "website": "🌍 Official Website",
         "language": "🌍 Change Language",
         "home": "🏠 Main Menu",
         "back": "⬅️ Back",
+
+        "website_text": (
+            "🌍 AMIR FRK Official Website\n\n"
+            "Visit the official website and explore "
+            "the digital identity hub using the button below:"
+        ),
 
         "profile_text": (
             "👤 AMIR FRK\n\n"
@@ -200,7 +217,8 @@ DATA = {
             "/profile - Personal profile\n"
             "/fields - Fields of activity\n"
             "/social - Social media\n"
-            "/about - About me\n"
+            "/about - About AMIR FRK\n"
+            "/website - Official website\n"
             "/language - Change language\n"
             "/help - Help"
         ),
@@ -216,6 +234,21 @@ DATA = {
 
 def get_lang(user_id):
     return LANG.get(user_id, "fa")
+
+
+# ==========================================
+# WEBSITE KEYBOARD
+# ==========================================
+
+def website_keyboard():
+    return InlineKeyboardMarkup([
+        [
+            InlineKeyboardButton(
+                "🌐 Visit AMIR FRK",
+                url=WEBSITE_URL
+            )
+        ]
+    ])
 
 
 # ==========================================
@@ -253,6 +286,13 @@ def main_keyboard(lang):
             InlineKeyboardButton(
                 d["about"],
                 callback_data="about"
+            )
+        ],
+
+        [
+            InlineKeyboardButton(
+                d["website"],
+                url=WEBSITE_URL
             )
         ],
 
@@ -311,6 +351,13 @@ def social_keyboard(lang):
 
         [
             InlineKeyboardButton(
+                DATA[lang]["website"],
+                url=WEBSITE_URL
+            )
+        ],
+
+        [
+            InlineKeyboardButton(
                 DATA[lang]["home"],
                 callback_data="home"
             )
@@ -341,6 +388,13 @@ def navigation_keyboard(lang):
                 d["social"],
                 callback_data="social"
             )
+        ],
+
+        [
+            InlineKeyboardButton(
+                d["website"],
+                url=WEBSITE_URL
+            )
         ]
 
     ])
@@ -361,6 +415,24 @@ async def start(
     await update.message.reply_text(
         DATA[lang]["welcome"],
         reply_markup=main_keyboard(lang)
+    )
+
+
+# ==========================================
+# WEBSITE COMMAND
+# ==========================================
+
+async def website_command(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
+
+    user_id = str(update.effective_user.id)
+    lang = get_lang(user_id)
+
+    await update.message.reply_text(
+        DATA[lang]["website_text"],
+        reply_markup=website_keyboard()
     )
 
 
@@ -568,6 +640,7 @@ async def post_init(application):
         BotCommand("fields", "Fields of activity"),
         BotCommand("social", "Social media accounts"),
         BotCommand("about", "About AMIR FRK"),
+        BotCommand("website", "Official website"),
         BotCommand("language", "Change language"),
         BotCommand("help", "System help")
 
@@ -604,6 +677,7 @@ def main():
     app.add_handler(CommandHandler("fields", fields_command))
     app.add_handler(CommandHandler("social", social_command))
     app.add_handler(CommandHandler("about", about_command))
+    app.add_handler(CommandHandler("website", website_command))
     app.add_handler(CommandHandler("language", language_command))
     app.add_handler(CommandHandler("help", help_command))
 
