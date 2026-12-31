@@ -1,12 +1,14 @@
 
 import os
 import logging
+
 from telegram import (
     Update,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     BotCommand
 )
+
 from telegram.ext import (
     Application,
     CommandHandler,
@@ -14,232 +16,441 @@ from telegram.ext import (
     ContextTypes
 )
 
-# =====================================
-# AMIR STAR INFORMATION SYSTEM
-# Version 1.0
-# =====================================
+
+# ==========================================
+# AMIR FRK | DIGITAL IDENTITY
+# Version 2.0
+# ==========================================
 
 TOKEN = os.getenv("BOT_TOKEN")
 
 if not TOKEN:
     raise RuntimeError("BOT_TOKEN environment variable is missing.")
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    level=logging.INFO
+)
+
+logger = logging.getLogger("AMIR_FRK")
 
 LANG = {}
 
+
+# ==========================================
+# SOCIAL ACCOUNTS
+# ==========================================
+
+SOCIAL = {
+    "telegram": "@Amir_Farokhi9030",
+    "youtube": "@Amir.farokhi_gamer",
+    "psn": "AMIR_STAR-9030",
+    "rubika": "@Amir_Farokhi9030",
+    "eitaa": "@Amir_Farokhi9030"
+}
+
+
+# ==========================================
+# LANGUAGE DATA
+# ==========================================
+
 DATA = {
+
     "fa": {
+
         "welcome": (
-            "🚀 به سیستم اطلاعاتی AMIR STAR خوش آمدید.\n\n"
-            "یک مرکز اطلاعاتی دیجیتال برای معرفی هویت، "
-            "پروژه‌ها و حوزه‌های فعالیت امیر.\n\n"
+            "🌐 AMIR FRK\n"
+            "PERSONAL DIGITAL IDENTITY\n\n"
+            "به مرکز رسمی حضور دیجیتال امیر خوش آمدید.\n\n"
+            "در اینجا می‌توانید اطلاعات شخصی، "
+            "حوزه‌های فعالیت و حساب‌های رسمی را مشاهده کنید.\n\n"
             "یک بخش را انتخاب کنید:"
         ),
-        "profile": "👤 پروفایل شخصی",
-        "projects": "🚀 پروژه‌ها",
+
+        "profile": "👤 معرفی شخصی",
         "fields": "🌐 حوزه‌های فعالیت",
-        "skills": "💻 مهارت‌های فنی",
-        "vision": "🎯 چشم‌انداز",
-        "studio": "🏢 استودیو",
-        "about": "ℹ️ درباره من",
+        "social": "🔗 شبکه‌های اجتماعی",
+        "about": "ℹ️ درباره AMIR FRK",
         "language": "🌍 تغییر زبان",
         "home": "🏠 صفحه اصلی",
         "back": "⬅️ بازگشت",
+
         "profile_text": (
-            "👤 پروفایل AMIR STAR\n\n"
+            "👤 AMIR FRK\n\n"
             "نام: امیر\n"
-            "شناسه دیجیتال: AMIR STAR\n"
+            "شناسه دیجیتال: AMIR FRK\n"
             "وضعیت: دانش‌آموز\n\n"
-            "فعال حوزه فناوری، بازی‌سازی و علوم."
+            "حضور دیجیتال با تمرکز بر فناوری، "
+            "علوم و توسعه ایده‌های خلاقانه."
         ),
-        "projects_text": (
-            "🚀 پروژه‌های AMIR STAR\n\n"
-            "🎮 Hawkins Shadows\n"
-            "توسعه یک بازی جهان‌باز.\n\n"
-            "🤖 Amir E.V.\n"
-            "پروژه دستیار هوش مصنوعی شخصی.\n\n"
-            "📊 NEXUS Performance Analytics\n"
-            "سامانه تحلیل عملکرد آزمون‌ها.\n\n"
-            "🏢 AMR VISION Studios\n"
-            "هویت استودیویی و توسعه پروژه‌های خلاقانه."
-        ),
+
         "fields_text": (
             "🌐 حوزه‌های فعالیت\n\n"
-            "🎮 Game Development\n"
-            "💻 Technology & Computer Science\n"
-            "🤖 Artificial Intelligence\n"
-            "🧮 Physics & Mathematics\n"
-            "🚀 Space Science & Astronomy\n"
+            "💻 Technology & Computer Science\n\n"
+            "🤖 Artificial Intelligence\n\n"
+            "🎮 Game Development\n\n"
+            "🧮 Physics & Mathematics\n\n"
+            "🚀 Space Science & Astronomy\n\n"
             "🌌 Virtual World Design"
         ),
-        "skills_text": (
-            "💻 مهارت‌های فنی\n\n"
-            "• AutoCAD 2D Architecture\n"
-            "• Unreal Engine\n"
-            "• Python\n"
-            "• Computer Technology\n\n"
-            "این فهرست قابل توسعه است."
+
+        "social_text": (
+            "🔗 AMIR FRK | SOCIAL HUB\n\n"
+            "از طریق حساب‌های زیر می‌توانید "
+            "حضور دیجیتال من را دنبال کنید.\n\n"
+            "یکی از پلتفرم‌ها را انتخاب کنید:"
         ),
-        "vision_text": (
-            "🎯 چشم‌انداز AMIR STAR\n\n"
-            "توسعه فناوری، خلق جهان‌های مجازی "
-            "و مشارکت در آینده علوم و مهندسی.\n\n"
+
+        "about_text": (
+            "ℹ️ ABOUT AMIR FRK\n\n"
+            "AMIR FRK یک هویت دیجیتال شخصی "
+            "برای معرفی فعالیت‌ها و حضور آنلاین است.\n\n"
+            "زمینه‌های اصلی:\n"
+            "Technology • AI • Science • Gaming\n\n"
             "DREAM BIG. BUILD BIGGER."
         ),
-        "studio_text": (
-            "🏢 AMR VISION STUDIOS\n\n"
-            "هویت استودیویی برای توسعه پروژه‌های "
-            "نرم‌افزاری، بازی‌سازی و فناوری."
+
+        "psn_text": (
+            "🎮 PLAYSTATION NETWORK\n\n"
+            "PSN ID:\n"
+            "AMIR_STAR-9030"
         ),
-        "about_text": (
-            "ℹ️ درباره AMIR STAR\n\n"
-            "AMIR STAR یک هویت دیجیتال شخصی "
-            "با تمرکز بر توسعه پروژه‌ها، فناوری "
-            "و علوم است.\n\n"
-            "Powered by AMR VISION."
+
+        "language_text": "🌍 زبان موردنظر را انتخاب کنید:",
+
+        "help_text": (
+            "راهنمای AMIR FRK\n\n"
+            "/start - صفحه اصلی\n"
+            "/profile - معرفی شخصی\n"
+            "/fields - حوزه‌های فعالیت\n"
+            "/social - شبکه‌های اجتماعی\n"
+            "/about - درباره من\n"
+            "/language - تغییر زبان\n"
+            "/help - راهنما"
         ),
-        "language_text": "زبان موردنظر را انتخاب کنید:"
+
+        "unknown": "این بخش در دسترس نیست."
     },
 
+
     "en": {
+
         "welcome": (
-            "🚀 Welcome to AMIR STAR INFORMATION SYSTEM.\n\n"
-            "Your digital gateway to personal identity, "
-            "projects and fields of activity.\n\n"
+            "🌐 AMIR FRK\n"
+            "PERSONAL DIGITAL IDENTITY\n\n"
+            "Welcome to Amir's official digital hub.\n\n"
+            "Explore personal information, "
+            "fields of activity and official accounts.\n\n"
             "Select a section:"
         ),
+
         "profile": "👤 Personal Profile",
-        "projects": "🚀 Projects",
         "fields": "🌐 Fields of Activity",
-        "skills": "💻 Technical Skills",
-        "vision": "🎯 Vision",
-        "studio": "🏢 Studio",
-        "about": "ℹ️ About",
+        "social": "🔗 Social Media",
+        "about": "ℹ️ About AMIR FRK",
         "language": "🌍 Change Language",
         "home": "🏠 Main Menu",
         "back": "⬅️ Back",
+
         "profile_text": (
-            "👤 AMIR STAR PROFILE\n\n"
+            "👤 AMIR FRK\n\n"
             "Name: Amir\n"
-            "Digital Identity: AMIR STAR\n"
+            "Digital Identity: AMIR FRK\n"
             "Status: Student\n\n"
-            "Active in technology, game development and science."
+            "Digital presence focused on technology, "
+            "science and creative ideas."
         ),
-        "projects_text": (
-            "🚀 AMIR STAR PROJECTS\n\n"
-            "🎮 Hawkins Shadows\n"
-            "Open-world game development.\n\n"
-            "🤖 Amir E.V.\n"
-            "Personal AI assistant project.\n\n"
-            "📊 NEXUS Performance Analytics\n"
-            "Exam performance analytics system.\n\n"
-            "🏢 AMR VISION Studios\n"
-            "Creative and development studio identity."
-        ),
+
         "fields_text": (
             "🌐 FIELDS OF ACTIVITY\n\n"
-            "🎮 Game Development\n"
-            "💻 Technology & Computer Science\n"
-            "🤖 Artificial Intelligence\n"
-            "🧮 Physics & Mathematics\n"
-            "🚀 Space Science & Astronomy\n"
+            "💻 Technology & Computer Science\n\n"
+            "🤖 Artificial Intelligence\n\n"
+            "🎮 Game Development\n\n"
+            "🧮 Physics & Mathematics\n\n"
+            "🚀 Space Science & Astronomy\n\n"
             "🌌 Virtual World Design"
         ),
-        "skills_text": (
-            "💻 TECHNICAL SKILLS\n\n"
-            "• AutoCAD 2D Architecture\n"
-            "• Unreal Engine\n"
-            "• Python\n"
-            "• Computer Technology\n\n"
-            "This list can be expanded."
+
+        "social_text": (
+            "🔗 AMIR FRK | SOCIAL HUB\n\n"
+            "Explore my official digital accounts.\n\n"
+            "Select a platform:"
         ),
-        "vision_text": (
-            "🎯 AMIR STAR VISION\n\n"
-            "Developing technology, creating virtual worlds "
-            "and contributing to science and engineering.\n\n"
+
+        "about_text": (
+            "ℹ️ ABOUT AMIR FRK\n\n"
+            "AMIR FRK is a personal digital identity "
+            "representing online presence and activities.\n\n"
+            "Technology • AI • Science • Gaming\n\n"
             "DREAM BIG. BUILD BIGGER."
         ),
-        "studio_text": (
-            "🏢 AMR VISION STUDIOS\n\n"
-            "A studio identity for software development, "
-            "game development and technology projects."
+
+        "psn_text": (
+            "🎮 PLAYSTATION NETWORK\n\n"
+            "PSN ID:\n"
+            "AMIR_STAR-9030"
         ),
-        "about_text": (
-            "ℹ️ ABOUT AMIR STAR\n\n"
-            "AMIR STAR is a personal digital identity "
-            "focused on projects, technology and science.\n\n"
-            "Powered by AMR VISION."
+
+        "language_text": "🌍 Select your language:",
+
+        "help_text": (
+            "AMIR FRK HELP\n\n"
+            "/start - Main menu\n"
+            "/profile - Personal profile\n"
+            "/fields - Fields of activity\n"
+            "/social - Social media\n"
+            "/about - About me\n"
+            "/language - Change language\n"
+            "/help - Help"
         ),
-        "language_text": "Select your language:"
+
+        "unknown": "This section is unavailable."
     }
 }
 
+
+# ==========================================
+# LANGUAGE MANAGEMENT
+# ==========================================
 
 def get_lang(user_id):
     return LANG.get(user_id, "fa")
 
 
+# ==========================================
+# MAIN KEYBOARD
+# ==========================================
+
 def main_keyboard(lang):
-    d = DATA[lang]
 
-    buttons = [
-        [
-            InlineKeyboardButton(d["profile"], callback_data="profile"),
-            InlineKeyboardButton(d["projects"], callback_data="projects")
-        ],
-        [
-            InlineKeyboardButton(d["fields"], callback_data="fields"),
-            InlineKeyboardButton(d["skills"], callback_data="skills")
-        ],
-        [
-            InlineKeyboardButton(d["vision"], callback_data="vision"),
-            InlineKeyboardButton(d["studio"], callback_data="studio")
-        ],
-        [
-            InlineKeyboardButton(d["about"], callback_data="about")
-        ],
-        [
-            InlineKeyboardButton(d["language"], callback_data="language")
-        ]
-    ]
-
-    return InlineKeyboardMarkup(buttons)
-
-
-def navigation_keyboard(lang):
     d = DATA[lang]
 
     return InlineKeyboardMarkup([
+
         [
             InlineKeyboardButton(
-                d["home"],
-                callback_data="home"
+                d["profile"],
+                callback_data="profile"
             )
         ],
+
+        [
+            InlineKeyboardButton(
+                d["fields"],
+                callback_data="fields"
+            )
+        ],
+
+        [
+            InlineKeyboardButton(
+                d["social"],
+                callback_data="social"
+            )
+        ],
+
+        [
+            InlineKeyboardButton(
+                d["about"],
+                callback_data="about"
+            )
+        ],
+
         [
             InlineKeyboardButton(
                 d["language"],
                 callback_data="language"
             )
         ]
+
     ])
 
 
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    user_id = str(update.effective_user.id)
-    lang = get_lang(user_id)
+# ==========================================
+# SOCIAL KEYBOARD
+# ==========================================
+
+def social_keyboard(lang):
+
+    return InlineKeyboardMarkup([
+
+        [
+            InlineKeyboardButton(
+                "✈️ Telegram",
+                url="https://t.me/Amir_Farokhi9030"
+            )
+        ],
+
+        [
+            InlineKeyboardButton(
+                "▶️ YouTube",
+                url="https://www.youtube.com/@Amir.farokhi_gamer"
+            )
+        ],
+
+        [
+            InlineKeyboardButton(
+                "🟣 Rubika",
+                url="https://rubika.ir/Amir_Farokhi9030"
+            )
+        ],
+
+        [
+            InlineKeyboardButton(
+                "🟠 Eitaa",
+                url="https://eitaa.com/Amir_Farokhi9030"
+            )
+        ],
+
+        [
+            InlineKeyboardButton(
+                "🎮 PlayStation Network",
+                callback_data="psn"
+            )
+        ],
+
+        [
+            InlineKeyboardButton(
+                DATA[lang]["home"],
+                callback_data="home"
+            )
+        ]
+
+    ])
+
+
+# ==========================================
+# NAVIGATION
+# ==========================================
+
+def navigation_keyboard(lang):
+
     d = DATA[lang]
 
+    return InlineKeyboardMarkup([
+
+        [
+            InlineKeyboardButton(
+                d["home"],
+                callback_data="home"
+            )
+        ],
+
+        [
+            InlineKeyboardButton(
+                d["social"],
+                callback_data="social"
+            )
+        ]
+
+    ])
+
+
+# ==========================================
+# START COMMAND
+# ==========================================
+
+async def start(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE
+):
+
+    user_id = str(update.effective_user.id)
+    lang = get_lang(user_id)
+
     await update.message.reply_text(
-        d["welcome"],
+        DATA[lang]["welcome"],
         reply_markup=main_keyboard(lang)
     )
 
 
+# ==========================================
+# PAGE COMMANDS
+# ==========================================
+
+async def send_page(update, context, page):
+
+    user_id = str(update.effective_user.id)
+    lang = get_lang(user_id)
+    d = DATA[lang]
+
+    if page == "social":
+
+        await update.message.reply_text(
+            d["social_text"],
+            reply_markup=social_keyboard(lang)
+        )
+
+        return
+
+    text = d.get(page + "_text")
+
+    if text:
+
+        await update.message.reply_text(
+            text,
+            reply_markup=navigation_keyboard(lang)
+        )
+
+
+async def profile_command(update, context):
+    await send_page(update, context, "profile")
+
+
+async def fields_command(update, context):
+    await send_page(update, context, "fields")
+
+
+async def social_command(update, context):
+    await send_page(update, context, "social")
+
+
+async def about_command(update, context):
+    await send_page(update, context, "about")
+
+
+async def language_command(update, context):
+
+    user_id = str(update.effective_user.id)
+    lang = get_lang(user_id)
+
+    keyboard = InlineKeyboardMarkup([
+
+        [
+            InlineKeyboardButton(
+                "🇮🇷 فارسی",
+                callback_data="set_fa"
+            ),
+
+            InlineKeyboardButton(
+                "🇬🇧 English",
+                callback_data="set_en"
+            )
+        ],
+
+        [
+            InlineKeyboardButton(
+                DATA[lang]["home"],
+                callback_data="home"
+            )
+        ]
+
+    ])
+
+    await update.message.reply_text(
+        DATA[lang]["language_text"],
+        reply_markup=keyboard
+    )
+
+
+# ==========================================
+# BUTTON HANDLER
+# ==========================================
+
 async def show_page(update, context):
+
     query = update.callback_query
+
     await query.answer()
 
     user_id = str(query.from_user.id)
@@ -249,71 +460,138 @@ async def show_page(update, context):
     page = query.data
 
     if page == "home":
+
         await query.edit_message_text(
             d["welcome"],
             reply_markup=main_keyboard(lang)
         )
+
         return
 
     if page == "language":
+
         keyboard = InlineKeyboardMarkup([
+
             [
-                InlineKeyboardButton("🇮🇷 فارسی", callback_data="set_fa"),
-                InlineKeyboardButton("🇬🇧 English", callback_data="set_en")
+                InlineKeyboardButton(
+                    "🇮🇷 فارسی",
+                    callback_data="set_fa"
+                ),
+
+                InlineKeyboardButton(
+                    "🇬🇧 English",
+                    callback_data="set_en"
+                )
             ],
+
             [
-                InlineKeyboardButton(d["back"], callback_data="home")
+                InlineKeyboardButton(
+                    d["back"],
+                    callback_data="home"
+                )
             ]
+
         ])
 
         await query.edit_message_text(
             d["language_text"],
             reply_markup=keyboard
         )
+
         return
 
     if page in ("set_fa", "set_en"):
+
         LANG[user_id] = page[-2:]
         lang = get_lang(user_id)
-        d = DATA[lang]
 
         await query.edit_message_text(
-            d["welcome"],
+            DATA[lang]["welcome"],
             reply_markup=main_keyboard(lang)
         )
+
+        return
+
+    if page == "social":
+
+        await query.edit_message_text(
+            d["social_text"],
+            reply_markup=social_keyboard(lang)
+        )
+
+        return
+
+    if page == "psn":
+
+        await query.edit_message_text(
+            d["psn_text"],
+            reply_markup=navigation_keyboard(lang)
+        )
+
         return
 
     text_key = page + "_text"
 
     if text_key in d:
+
         await query.edit_message_text(
             d[text_key],
             reply_markup=navigation_keyboard(lang)
         )
 
+        return
 
-async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+# ==========================================
+# HELP COMMAND
+# ==========================================
+
+async def help_command(update, context):
+
     lang = get_lang(str(update.effective_user.id))
 
-    text = (
-        "از دکمه‌های منوی اصلی استفاده کنید."
-        if lang == "fa"
-        else "Use the buttons in the main menu."
+    await update.message.reply_text(
+        DATA[lang]["help_text"]
     )
 
-    await update.message.reply_text(text)
 
+# ==========================================
+# BOT COMMAND MENU
+# ==========================================
 
 async def post_init(application):
+
     await application.bot.set_my_commands([
-        BotCommand("start", "Launch AMIR STAR system"),
+
+        BotCommand("start", "Open AMIR FRK"),
         BotCommand("profile", "Personal profile"),
-        BotCommand("projects", "My projects"),
+        BotCommand("fields", "Fields of activity"),
+        BotCommand("social", "Social media accounts"),
+        BotCommand("about", "About AMIR FRK"),
+        BotCommand("language", "Change language"),
         BotCommand("help", "System help")
+
     ])
 
 
+# ==========================================
+# ERROR HANDLER
+# ==========================================
+
+async def error_handler(update, context):
+
+    logger.error(
+        "An error occurred while processing an update.",
+        exc_info=context.error
+    )
+
+
+# ==========================================
+# MAIN
+# ==========================================
+
 def main():
+
     app = (
         Application.builder()
         .token(TOKEN)
@@ -322,10 +600,20 @@ def main():
     )
 
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("profile", profile_command))
+    app.add_handler(CommandHandler("fields", fields_command))
+    app.add_handler(CommandHandler("social", social_command))
+    app.add_handler(CommandHandler("about", about_command))
+    app.add_handler(CommandHandler("language", language_command))
     app.add_handler(CommandHandler("help", help_command))
-    app.add_handler(CallbackQueryHandler(show_page))
 
-    logger.info("AMIR STAR SYSTEM STARTED")
+    app.add_handler(
+        CallbackQueryHandler(show_page)
+    )
+
+    app.add_error_handler(error_handler)
+
+    logger.info("AMIR FRK DIGITAL IDENTITY STARTED")
 
     app.run_polling()
 
